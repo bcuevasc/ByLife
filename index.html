@@ -3,23 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ByLIFE Planner</title>
+    <title>ByLIFE Planner V1.0</title>
     <style>
         :root {
             /* Paleta Dark Mode Moderna */
-            --bg-base: #0f172a;      /* Fondo principal profundo */
-            --bg-surface: #1e293b;   /* Paneles y tarjetas */
+            --bg-base: #0f172a;
+            --bg-surface: #1e293b;
             --bg-surface-hover: #334155;
             
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --text-muted: #475569;
             
-            /* Acentos Neón/Pastel Tenues */
-            --accent-inbox: #93c5fd;   /* Azul pastel */
-            --accent-work: #fca5a5;    /* Rojo/Rosa pastel */
-            --accent-family: #d8b4fe;  /* Púrpura pastel */
-            --accent-home: #86efac;    /* Verde pastel */
+            /* Acentos Neón/Pastel Tenues para las 7 columnas */
+            --accent-inbox: #93c5fd;   /* Azul */
+            --accent-work: #fca5a5;    /* Rojo */
+            --accent-family: #d8b4fe;  /* Púrpura */
+            --accent-home: #86efac;    /* Verde */
+            --accent-scada: #67e8f9;   /* Cyan */
+            --accent-health: #fde047;  /* Amarillo */
+            --accent-culture: #f472b6; /* Rosa */
+            
             --accent-success: #10b981;
             
             --radius-sm: 8px;
@@ -56,22 +60,34 @@
         /* --- Panel Lateral: Rutinas Inquebrantables --- */
         .sidebar {
             width: 320px;
+            min-width: 320px;
             background-color: var(--bg-surface);
             border-radius: var(--radius-lg);
             padding: 24px;
             display: flex;
             flex-direction: column;
             gap: 16px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
         .sidebar h2 {
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: 600;
             letter-spacing: 0.5px;
             text-transform: uppercase;
             color: var(--text-secondary);
             margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sync-badge {
+            font-size: 0.7rem;
+            background-color: var(--bg-surface-hover);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            color: var(--accent-success);
         }
 
         .routine-list {
@@ -87,14 +103,11 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 32px;
+            gap: 24px;
+            min-width: 0; /* Previene desbordamiento en flex child */
         }
 
         /* Bandeja de Entrada (Brain Dump) */
-        .brain-dump-container {
-            width: 100%;
-        }
-
         .brain-dump-input {
             width: 100%;
             background-color: var(--bg-surface);
@@ -113,18 +126,14 @@
             box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2);
         }
 
-        .brain-dump-input::placeholder {
-            color: var(--text-muted);
-        }
-
-        /* Tablero Kanban */
+        /* Tablero Kanban (Scroll Horizontal) */
         .kanban-board {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            display: flex;
             gap: 24px;
             flex: 1;
-            overflow-y: auto;
-            padding-bottom: 24px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 12px;
         }
 
         .kanban-column {
@@ -133,10 +142,12 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            min-width: 300px;
+            width: 300px;
         }
 
         .column-header {
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
             padding-bottom: 12px;
             border-bottom: 2px solid var(--bg-surface);
@@ -145,24 +156,30 @@
             gap: 8px;
         }
 
-        /* Colores de Columnas */
+        /* Colores de Columnas Dinámicos */
         .col-inbox .column-header { color: var(--accent-inbox); border-bottom-color: rgba(147, 197, 253, 0.2); }
-        .col-work .column-header { color: var(--accent-work); border-bottom-color: rgba(252, 165, 165, 0.2); }
-        .col-family .column-header { color: var(--accent-family); border-bottom-color: rgba(216, 180, 254, 0.2); }
-        .col-home .column-header { color: var(--accent-home); border-bottom-color: rgba(134, 239, 172, 0.2); }
+        .col-trabajo .column-header { color: var(--accent-work); border-bottom-color: rgba(252, 165, 165, 0.2); }
+        .col-familia .column-header { color: var(--accent-family); border-bottom-color: rgba(216, 180, 254, 0.2); }
+        .col-bunker .column-header { color: var(--accent-home); border-bottom-color: rgba(134, 239, 172, 0.2); }
+        .col-scada .column-header { color: var(--accent-scada); border-bottom-color: rgba(103, 232, 249, 0.2); }
+        .col-salud .column-header { color: var(--accent-health); border-bottom-color: rgba(253, 224, 71, 0.2); }
+        .col-ocio .column-header { color: var(--accent-culture); border-bottom-color: rgba(244, 114, 182, 0.2); }
 
         .task-list {
             flex: 1;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            min-height: 150px; /* Para permitir drag&drop en columnas vacías */
+            min-height: 100px;
+            overflow-y: auto;
             border-radius: var(--radius-md);
             transition: background-color 0.2s;
+            padding-right: 4px;
         }
 
         .task-list.drag-over {
             background-color: rgba(255, 255, 255, 0.03);
+            border: 2px dashed var(--text-muted);
         }
 
         /* --- Tarjetas de Tareas --- */
@@ -180,22 +197,19 @@
             user-select: none;
         }
 
-        .task-card:active {
-            cursor: grabbing;
-            transform: scale(0.98);
-        }
-
-        .task-card:hover {
-            background-color: var(--bg-surface-hover);
-        }
+        .task-card:active { cursor: grabbing; transform: scale(0.98); }
+        .task-card:hover { background-color: var(--bg-surface-hover); }
 
         /* Bordes por categoría */
         .col-inbox .task-card { border-left-color: var(--accent-inbox); }
-        .col-work .task-card { border-left-color: var(--accent-work); }
-        .col-family .task-card { border-left-color: var(--accent-family); }
-        .col-home .task-card { border-left-color: var(--accent-home); }
+        .col-trabajo .task-card { border-left-color: var(--accent-work); }
+        .col-familia .task-card { border-left-color: var(--accent-family); }
+        .col-bunker .task-card { border-left-color: var(--accent-home); }
+        .col-scada .task-card { border-left-color: var(--accent-scada); }
+        .col-salud .task-card { border-left-color: var(--accent-health); }
+        .col-ocio .task-card { border-left-color: var(--accent-culture); }
 
-        /* --- Micro-Interacciones (UX Dopamínica) --- */
+        /* --- Micro-Interacciones --- */
         .checkbox {
             appearance: none;
             width: 20px;
@@ -220,19 +234,17 @@
             position: absolute;
             color: white;
             font-size: 14px;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
         }
 
         .task-content {
             flex: 1;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             line-height: 1.4;
             transition: var(--transition-smooth);
         }
 
-        /* Estado completado */
         .task-card.completed {
             opacity: 0.4;
             background-color: transparent;
@@ -251,120 +263,143 @@
             100% { transform: scale(1); }
         }
 
-        /* Scrollbar styling */
-        ::-webkit-scrollbar { width: 6px; }
+        /* Scrollbars personalizados */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: var(--bg-surface-hover); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
     </style>
 </head>
 <body>
 
     <div class="app-container">
         <aside class="sidebar">
-            <h2>⚡ Inquebrantables</h2>
-            <ul class="routine-list" id="routine-board">
-                </ul>
+            <h2>
+                ⚡ Inquebrantables
+                <span class="sync-badge" id="sync-date-display"></span>
+            </h2>
+            <ul class="routine-list" id="routine-board"></ul>
         </aside>
 
         <main class="main-content">
-            <div class="brain-dump-container">
-                <input type="text" id="brain-dump-input" class="brain-dump-input" placeholder="Bandeja de entrada rápida... Escribe y presiona Enter ↵" autocomplete="off">
-            </div>
-
-            <div class="kanban-board">
-                <div class="kanban-column col-inbox" data-category="inbox">
-                    <div class="column-header">📥 Inbox</div>
-                    <div class="task-list" id="list-inbox"></div>
+            <input type="text" id="brain-dump-input" class="brain-dump-input" placeholder="Bandeja de entrada rápida... Escribe y presiona Enter ↵" autocomplete="off">
+            
+            <div class="kanban-board" id="kanban-board">
                 </div>
-
-                <div class="kanban-column col-work" data-category="work">
-                    <div class="column-header">💼 Trabajo</div>
-                    <div class="task-list" id="list-work"></div>
-                </div>
-
-                <div class="kanban-column col-family" data-category="family">
-                    <div class="column-header">🫂 Familia</div>
-                    <div class="task-list" id="list-family"></div>
-                </div>
-
-                <div class="kanban-column col-home" data-category="home">
-                    <div class="column-header">🛠️ Búnker / Hogar</div>
-                    <div class="task-list" id="list-home"></div>
-                </div>
-            </div>
         </main>
     </div>
 
     <script>
-        // --- 1. Estado de la Aplicación ---
         const LOCAL_STORAGE_KEY = 'byLifePlannerState';
         
-        // Datos iniciales de muestra
+        // --- 1. Estructura Base de Datos ---
         const defaultState = {
+            lastSyncDate: new Date().toLocaleDateString('es-CL'),
+            columns: [
+                { id: 'inbox', title: '📥 Inbox' },
+                { id: 'trabajo', title: '🏭 Trabajo' },
+                { id: 'familia', title: '👨‍👩‍👧 Familia & Apoyo' },
+                { id: 'bunker', title: '🏢 Búnker / Hogar' },
+                { id: 'scada', title: '💻 Arquitectura SCADA' },
+                { id: 'salud', title: '🎾 Salud y Deporte' },
+                { id: 'ocio', title: '🎸 Ocio y Cultura' }
+            ],
             routines: [
-                { id: 'r1', text: 'Leer The Road Less Traveled (15 min)', completed: false },
-                { id: 'r2', text: 'Revisar métricas en Bunker SCADA', completed: false }
+                { id: 'r_arranque', text: 'Arranque del Búnker SCADA (5 min)', completed: false },
+                { id: 'r_lectura', text: 'Lectura Activa (15 min)', completed: false },
+                { id: 'r_acond', text: 'Acondicionamiento y Estiramiento (15 min)', completed: false },
+                { id: 'r_inspeccion', text: 'Inspección del Día Cero (5 min)', completed: false },
+                { id: 'r_cierre', text: 'Cierre de Lazo (30 min)', completed: false }
             ],
             tasks: [
-                { id: 't1', text: 'Reservar cancha de pádel en Easycancha', category: 'inbox', completed: false },
-                { id: 't2', text: 'Optimizar lógica de protección CO en CB1', category: 'work', completed: false },
-                { id: 't3', text: 'Coordinar visita y pasajes a Osorno', category: 'family', completed: false },
-                { id: 't4', text: 'Cotizar malla de seguridad para el balcón del depto', category: 'home', completed: false },
-                { id: 't5', text: 'Revisar manual de lavadora Samsung', category: 'home', completed: false }
+                { id: 't1', text: 'Depurar el bloque PIDA y confirmar parámetros de instrucción SSN en Foxboro I/A Series.', category: 'trabajo', completed: false },
+                { id: 't2', text: 'Documentar la estrategia de control del Nivel ACE.', category: 'trabajo', completed: false },
+                { id: 't3', text: 'Extraer históricos de ERCO R10, limpiar CSV y graficar en JMP 17.', category: 'trabajo', completed: false },
+                { id: 't4', text: 'Refactorizar renderizado condicional de tarjetas móviles para la V15.0.', category: 'scada', completed: false },
+                { id: 't5', text: 'Calibrar expresión regular del Gmail Sniper para pagos de Servipag.', category: 'scada', completed: false },
+                { id: 't6', text: 'Reservar cancha de pádel en Zout o Avellanito vía Easycancha.', category: 'salud', completed: false },
+                { id: 't7', text: 'Comprar tubos de pelotas nuevos y un overgrip.', category: 'salud', completed: false },
+                { id: 't8', text: 'Cotizar instalación de malla de seguridad para el balcón.', category: 'bunker', completed: false },
+                { id: 't9', text: 'Diagnóstico de vibración de la lavadora Samsung Wobble.', category: 'bunker', completed: false },
+                { id: 't10', text: 'Coordinar compra de pasajes de bus a Osorno.', category: 'familia', completed: false },
+                { id: 't11', text: 'Comprar Diccionario Bíblico para regalo del Día de la Madre.', category: 'familia', completed: false },
+                { id: 't12', text: 'Calcular tiempos exactos del setlist de los Fother Muckers.', category: 'ocio', completed: false },
+                { id: 't13', text: 'Revisar periféricos para el Asus Zenbook (Core Ultra 9).', category: 'ocio', completed: false },
+                { id: 't14', text: 'Archivar comprobante del seguro SOAP 2026 patente KCWY29.', category: 'inbox', completed: false }
             ]
         };
 
+        // --- 2. Lógica de Reset Diario ---
+        function checkDailyReset(state) {
+            const today = new Date().toLocaleDateString('es-CL');
+            if (state.lastSyncDate !== today) {
+                state.routines.forEach(routine => routine.completed = false);
+                state.lastSyncDate = today;
+            }
+            return state;
+        }
+
+        // Inicialización de Estado
         let appState = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY));
         if (!appState) {
             appState = defaultState;
-            saveState();
+        } else {
+            // Aseguramos que la estructura de columnas se actualice si venimos de la versión anterior
+            if (!appState.columns || appState.columns.length < 7) {
+                appState.columns = defaultState.columns;
+            }
+            appState = checkDailyReset(appState);
         }
-
-        // --- 2. Funciones de Utilidad ---
+        
         function saveState() {
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
         }
+        saveState();
 
-        function generateId() {
-            return '_' + Math.random().toString(36).substr(2, 9);
-        }
-
-        // --- 3. Renderizado del DOM ---
+        // --- 3. Renderizado Dinámico del DOM ---
         function renderApp() {
-            // Limpiar listas
-            document.getElementById('routine-board').innerHTML = '';
-            document.getElementById('list-inbox').innerHTML = '';
-            document.getElementById('list-work').innerHTML = '';
-            document.getElementById('list-family').innerHTML = '';
-            document.getElementById('list-home').innerHTML = '';
-
+            document.getElementById('sync-date-display').textContent = appState.lastSyncDate;
+            
             // Renderizar Rutinas
+            const routineBoard = document.getElementById('routine-board');
+            routineBoard.innerHTML = '';
             appState.routines.forEach(routine => {
-                const el = createTaskElement(routine, 'routine');
-                document.getElementById('routine-board').appendChild(el);
+                routineBoard.appendChild(createTaskElement(routine, 'routine'));
             });
 
-            // Renderizar Tareas
+            // Renderizar Columnas del Kanban
+            const kanbanBoard = document.getElementById('kanban-board');
+            kanbanBoard.innerHTML = '';
+            
+            appState.columns.forEach(col => {
+                const colDiv = document.createElement('div');
+                colDiv.className = `kanban-column col-${col.id}`;
+                colDiv.dataset.category = col.id;
+                
+                colDiv.innerHTML = `
+                    <div class="column-header">${col.title}</div>
+                    <div class="task-list" id="list-${col.id}"></div>
+                `;
+                kanbanBoard.appendChild(colDiv);
+            });
+
+            // Renderizar Tareas en sus respectivas columnas
             appState.tasks.forEach(task => {
                 const el = createTaskElement(task, 'task');
-                const containerId = `list-${task.category}`;
-                const container = document.getElementById(containerId);
-                if (container) {
-                    container.appendChild(el);
-                }
+                const container = document.getElementById(`list-${task.category}`);
+                if (container) container.appendChild(el);
             });
+
+            setupDragAndDrop();
         }
 
         function createTaskElement(item, type) {
             const card = document.createElement('div');
             card.className = `task-card ${item.completed ? 'completed' : ''}`;
+            
             if (type === 'task') {
                 card.draggable = true;
                 card.id = item.id;
-                
-                // Eventos Drag & Drop
-                card.addEventListener('dragstart', handleDragStart);
-                card.addEventListener('dragend', handleDragEnd);
             }
 
             const checkbox = document.createElement('input');
@@ -372,21 +407,15 @@
             checkbox.className = 'checkbox';
             checkbox.checked = item.completed;
             
-            // Lógica de UX Dopamínica al hacer click
             checkbox.addEventListener('change', (e) => {
                 item.completed = e.target.checked;
-                if (item.completed) {
-                    card.classList.add('completed');
-                } else {
-                    card.classList.remove('completed');
-                }
+                card.classList.toggle('completed', item.completed);
                 saveState();
                 
-                // Opcional: Reordenar visualmente para enviar al fondo tras un breve delay
                 if (type === 'task' && item.completed) {
                     setTimeout(() => {
                         const parent = card.parentNode;
-                        parent.appendChild(card); // Mueve al final de la columna
+                        parent.appendChild(card); // Mueve la tarea al fondo de la lista
                     }, 400);
                 }
             });
@@ -401,77 +430,63 @@
             return card;
         }
 
-        // --- 4. Lógica de Drag & Drop ---
+        // --- 4. Drag & Drop nativo ---
         let draggedTaskId = null;
 
-        function handleDragStart(e) {
-            draggedTaskId = e.target.id;
-            e.target.style.opacity = '0.5';
-            e.dataTransfer.effectAllowed = 'move';
-        }
+        function setupDragAndDrop() {
+            document.querySelectorAll('.task-card[draggable="true"]').forEach(card => {
+                card.addEventListener('dragstart', e => {
+                    draggedTaskId = e.target.id;
+                    setTimeout(() => e.target.style.opacity = '0.5', 0);
+                });
+                card.addEventListener('dragend', e => {
+                    e.target.style.opacity = '1';
+                    draggedTaskId = null;
+                    document.querySelectorAll('.task-list').forEach(l => l.classList.remove('drag-over'));
+                });
+            });
 
-        function handleDragEnd(e) {
-            e.target.style.opacity = '1';
-            draggedTaskId = null;
-            
-            // Limpiar estilos de hover en columnas
             document.querySelectorAll('.task-list').forEach(list => {
-                list.classList.remove('drag-over');
+                list.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    list.classList.add('drag-over');
+                });
+                list.addEventListener('dragleave', e => list.classList.remove('drag-over'));
+                list.addEventListener('drop', e => {
+                    e.preventDefault();
+                    list.classList.remove('drag-over');
+                    
+                    if (!draggedTaskId) return;
+
+                    const newCategory = list.closest('.kanban-column').dataset.category;
+                    const taskIndex = appState.tasks.findIndex(t => t.id === draggedTaskId);
+                    
+                    if (taskIndex > -1 && appState.tasks[taskIndex].category !== newCategory) {
+                        appState.tasks[taskIndex].category = newCategory;
+                        saveState();
+                        renderApp();
+                    }
+                });
             });
         }
 
-        // Configurar las zonas de drop (las listas de tareas)
-        document.querySelectorAll('.task-list').forEach(list => {
-            list.addEventListener('dragover', e => {
-                e.preventDefault(); // Necesario para permitir el drop
-                e.dataTransfer.dropEffect = 'move';
-                list.classList.add('drag-over');
-            });
-
-            list.addEventListener('dragleave', e => {
-                list.classList.remove('drag-over');
-            });
-
-            list.addEventListener('drop', e => {
-                e.preventDefault();
-                list.classList.remove('drag-over');
-                
-                if (!draggedTaskId) return;
-
-                const column = list.closest('.kanban-column');
-                const newCategory = column.dataset.category;
-
-                // Actualizar el estado
-                const taskIndex = appState.tasks.findIndex(t => t.id === draggedTaskId);
-                if (taskIndex > -1) {
-                    appState.tasks[taskIndex].category = newCategory;
-                    saveState();
-                    renderApp(); // Re-renderizar para reflejar los estilos de la nueva columna
-                }
-            });
-        });
-
-        // --- 5. Lógica de Bandeja de Entrada (Brain Dump) ---
+        // --- 5. Brain Dump (Bandeja de Entrada) ---
         const brainDumpInput = document.getElementById('brain-dump-input');
-        
         brainDumpInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter' && brainDumpInput.value.trim() !== '') {
-                const newTask = {
-                    id: generateId(),
+                appState.tasks.unshift({
+                    id: '_' + Math.random().toString(36).substr(2, 9),
                     text: brainDumpInput.value.trim(),
                     category: 'inbox',
                     completed: false
-                };
-                
-                appState.tasks.unshift(newTask); // Añadir al principio
+                });
                 saveState();
                 renderApp();
-                
-                brainDumpInput.value = ''; // Limpiar input
+                brainDumpInput.value = '';
             }
         });
 
-        // Inicializar la app
+        // Iniciar
         renderApp();
     </script>
 </body>
